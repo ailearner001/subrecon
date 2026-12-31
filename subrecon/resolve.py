@@ -4,9 +4,9 @@ from __future__ import annotations
 import random
 import socket
 import string
+from collections.abc import Iterable
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
-from collections.abc import Iterable
 
 import requests
 import urllib3
