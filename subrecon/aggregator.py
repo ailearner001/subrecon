@@ -3,7 +3,6 @@ from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Set
 
 import requests
 
@@ -13,15 +12,15 @@ from .sources import DEFAULT_HEADERS, SOURCES, TIMEOUT_FACTORS, clean_host, in_s
 @dataclass
 class SourceResult:
     name: str
-    hosts: Set[str] = field(default_factory=set)
-    error: Optional[str] = None
+    hosts: set[str] = field(default_factory=set)
+    error: str | None = None
 
 
 @dataclass
 class AggregatedResult:
     domain: str
-    hosts: Dict[str, Set[str]]  # host -> 贡献该主机的数据源集合
-    source_results: List[SourceResult]
+    hosts: dict[str, set[str]]  # host -> 贡献该主机的数据源集合
+    source_results: list[SourceResult]
 
 
 def run_source(name: str, domain: str, timeout: float) -> SourceResult:
@@ -32,7 +31,7 @@ def run_source(name: str, domain: str, timeout: float) -> SourceResult:
         with requests.Session() as session:
             session.headers.update(DEFAULT_HEADERS)
             raw = func(domain, source_timeout, session)
-        hosts: Set[str] = set()
+        hosts: set[str] = set()
         for value in raw or ():
             host = clean_host(str(value))
             if host and in_scope(host, domain):
@@ -44,9 +43,9 @@ def run_source(name: str, domain: str, timeout: float) -> SourceResult:
 
 def aggregate(
     domain: str,
-    sources: Optional[List[str]] = None,
+    sources: list[str] | None = None,
     timeout: float = 30.0,
-    max_workers: Optional[int] = None,
+    max_workers: int | None = None,
 ) -> AggregatedResult:
     """并发查询所有数据源，返回去重后的主机及其来源。"""
     domain = clean_host(domain)
@@ -54,13 +53,13 @@ def aggregate(
         raise ValueError(f"invalid domain: {domain!r}")
     names = list(sources) if sources else list(SOURCES)
     workers = max_workers or min(max(len(names), 1), 8)
-    results: List[SourceResult] = []
+    results: list[SourceResult] = []
     with ThreadPoolExecutor(max_workers=workers) as pool:
         futures = {pool.submit(run_source, n, domain, timeout): n for n in names}
         for fut in as_completed(futures):
             results.append(fut.result())
     results.sort(key=lambda r: r.name)
-    host_sources: Dict[str, Set[str]] = {}
+    host_sources: dict[str, set[str]] = {}
     for r in results:
         for host in r.hosts:
             host_sources.setdefault(host, set()).add(r.name)

@@ -6,7 +6,6 @@
 from __future__ import annotations
 
 import re
-from typing import Set
 
 import requests
 
@@ -40,7 +39,7 @@ def in_scope(host: str, domain: str) -> bool:
     return host == domain or host.endswith("." + domain)
 
 
-def fetch_crtsh(domain: str, timeout: float, session: requests.Session) -> Set[str]:
+def fetch_crtsh(domain: str, timeout: float, session: requests.Session) -> set[str]:
     """证书透明度日志（crt.sh），免费、无需密钥。"""
     resp = session.get(
         "https://crt.sh/",
@@ -48,7 +47,7 @@ def fetch_crtsh(domain: str, timeout: float, session: requests.Session) -> Set[s
         timeout=timeout,
     )
     resp.raise_for_status()
-    out: Set[str] = set()
+    out: set[str] = set()
     for entry in resp.json():
         for name in str(entry.get("name_value", "")).splitlines():
             if name.strip():
@@ -56,7 +55,7 @@ def fetch_crtsh(domain: str, timeout: float, session: requests.Session) -> Set[s
     return out
 
 
-def fetch_certspotter(domain: str, timeout: float, session: requests.Session) -> Set[str]:
+def fetch_certspotter(domain: str, timeout: float, session: requests.Session) -> set[str]:
     """CertSpotter 证书透明度 API，免费、无需密钥（有速率限制）。"""
     resp = session.get(
         "https://api.certspotter.com/v1/issuances",
@@ -64,14 +63,14 @@ def fetch_certspotter(domain: str, timeout: float, session: requests.Session) ->
         timeout=timeout,
     )
     resp.raise_for_status()
-    out: Set[str] = set()
+    out: set[str] = set()
     for item in resp.json():
         for name in item.get("dns_names") or []:
             out.add(name)
     return out
 
 
-def fetch_hackertarget(domain: str, timeout: float, session: requests.Session) -> Set[str]:
+def fetch_hackertarget(domain: str, timeout: float, session: requests.Session) -> set[str]:
     """HackerTarget hostsearch，免费、无需密钥（每日额度有限）。"""
     resp = session.get(
         "https://api.hackertarget.com/hostsearch/",
@@ -79,7 +78,7 @@ def fetch_hackertarget(domain: str, timeout: float, session: requests.Session) -
         timeout=timeout,
     )
     resp.raise_for_status()
-    out: Set[str] = set()
+    out: set[str] = set()
     for line in resp.text.splitlines():
         line = line.strip()
         if not line or line.lower().startswith(("error", "api count exceeded")):
@@ -88,7 +87,7 @@ def fetch_hackertarget(domain: str, timeout: float, session: requests.Session) -
     return out
 
 
-def fetch_urlscan(domain: str, timeout: float, session: requests.Session) -> Set[str]:
+def fetch_urlscan(domain: str, timeout: float, session: requests.Session) -> set[str]:
     """urlscan.io 搜索 API，免费、无需密钥（匿名有速率限制）。"""
     resp = session.get(
         "https://urlscan.io/api/v1/search/",
@@ -96,7 +95,7 @@ def fetch_urlscan(domain: str, timeout: float, session: requests.Session) -> Set
         timeout=timeout,
     )
     resp.raise_for_status()
-    out: Set[str] = set()
+    out: set[str] = set()
     for item in resp.json().get("results") or []:
         page = item.get("page") or {}
         host = page.get("domain") or (item.get("task") or {}).get("domain")
@@ -105,7 +104,7 @@ def fetch_urlscan(domain: str, timeout: float, session: requests.Session) -> Set
     return out
 
 
-def fetch_rapiddns(domain: str, timeout: float, session: requests.Session) -> Set[str]:
+def fetch_rapiddns(domain: str, timeout: float, session: requests.Session) -> set[str]:
     """RapidDNS 子域名页面（HTML 解析），免费、无需密钥。"""
     resp = session.get(
         f"https://rapiddns.io/subdomain/{domain}",

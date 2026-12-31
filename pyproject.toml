@@ -7,7 +7,7 @@ name = "subrecon"
 version = "1.0.0"
 description = "Passive subdomain aggregator: 聚合多个免费公开数据源，统一去重并做存活探测"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "subrecon contributors" }]
 keywords = ["subdomain", "recon", "osint", "security", "pentest"]

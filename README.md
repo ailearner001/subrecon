@@ -3,7 +3,7 @@
 > 被动子域名聚合器：并发查询多个免费公开数据源，统一清洗、去重，并可选做存活探测。
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-![Python](https://img.shields.io/badge/python-3.9+-blue.svg)
+![Python](https://img.shields.io/badge/python-3.10+-blue.svg)
 
 ## 它解决什么问题
 

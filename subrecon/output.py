@@ -4,7 +4,6 @@ from __future__ import annotations
 import csv
 import io
 import json
-from typing import Dict, Optional
 
 from .aggregator import AggregatedResult
 from .resolve import ResolvedHost
@@ -16,7 +15,7 @@ def as_txt(agg: AggregatedResult) -> str:
 
 def as_json(
     agg: AggregatedResult,
-    resolved: Optional[Dict[str, ResolvedHost]] = None,
+    resolved: dict[str, ResolvedHost] | None = None,
 ) -> str:
     items = []
     for host in sorted(agg.hosts):
@@ -41,7 +40,7 @@ _CSV_HEADER = ["host", "sources", "ips", "alive", "wildcard", "http_status", "sc
 
 def as_csv(
     agg: AggregatedResult,
-    resolved: Optional[Dict[str, ResolvedHost]] = None,
+    resolved: dict[str, ResolvedHost] | None = None,
 ) -> str:
     buf = io.StringIO()
     writer = csv.writer(buf)
